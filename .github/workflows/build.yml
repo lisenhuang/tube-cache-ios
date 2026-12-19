@@ -1,0 +1,70 @@
+name: Build (compile check)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Select newest installed Xcode
+        run: |
+          # Compare numeric bundle versions, including the unversioned Xcode.app alias.
+          DEVELOPER_DIR="$(python3 - <<'PY'
+          import plistlib
+          import re
+          from pathlib import Path
+
+          def version(developer):
+              with (developer.parent / "Info.plist").open("rb") as info:
+                  release = plistlib.load(info)["CFBundleShortVersionString"]
+              return tuple(map(int, re.findall(r"\d+", release))), "beta" not in str(developer).lower()
+
+          installed = Path("/Applications").glob("Xcode*.app/Contents/Developer")
+          print(max((d for d in installed if (d / "usr/bin/xcodebuild").is_file()), key=version))
+          PY
+          )"
+          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$DEVELOPER_DIR" xcodebuild -version
+
+      - name: Compile the app and share extension for iPhone
+        run: |
+          xcodebuild build -project TubeCache.xcodeproj -scheme TubeCache \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Run unit tests on an available iPhone simulator
+        run: |
+          args=(-project TubeCache.xcodeproj -scheme TubeCache -configuration Debug
+                -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO)
+          if ! xcodebuild "${args[@]}" -showdestinations > "$RUNNER_TEMP/destinations"; then
+            echo "::warning::Could not list simulator destinations."
+            : > "$RUNNER_TEMP/destinations"
+          fi
+          udid="$(awk -F 'id: *' '
+            /Ineligible destinations/ { exit }
+            /platform: *iOS Simulator,/ && /name: *iPhone/ {
+              split($2, fields, ",")
+              if (fields[1] ~ /^[0-9A-Fa-f-]+$/) { print fields[1]; exit }
+            }
+          ' "$RUNNER_TEMP/destinations")"
+          if [[ -n "$udid" ]] && xcrun simctl bootstatus "$udid" -b; then
+            xcodebuild test "${args[@]}" -destination "platform=iOS Simulator,id=$udid"
+          else
+            echo "::warning::No bootable iPhone simulator. Compiling tests only."
+            xcodebuild build-for-testing "${args[@]}" -destination 'generic/platform=iOS Simulator'
+          fi
