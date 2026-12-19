@@ -1,0 +1,24 @@
+{
+  "playabilityStatus": { "status": "OK" },
+  "videoDetails": {
+    "videoId": "abcDEF_123-",
+    "title": "A recording",
+    "author": "Example channel",
+    "lengthSeconds": "120"
+  },
+  "streamingData": {
+    "serverAbrStreamingUrl": "https://example.googlevideo.com/sabr",
+    "formats": [
+      { "itag": 18, "height": 360, "mimeType": "video/mp4; codecs=\"avc1.42001E, mp4a.40.2\"", "bitrate": 800000, "url": "https://example.googlevideo.com/movie" },
+      { "itag": 22, "height": 720, "mimeType": "video/mp4; codecs=\"avc1.64001F, mp4a.40.2\"", "url": "https://example.googlevideo.com/hd" }
+    ],
+    "adaptiveFormats": [
+      { "itag": 141, "mimeType": "audio/mp4; codecs=\"mp4a.40.2\"", "bitrate": 256000, "url": "https://example.googlevideo.com/other" },
+      { "itag": 140, "mimeType": "audio/mp4; codecs=\"mp4a.40.2\"", "bitrate": 128000, "contentLength": "2000000", "url": "https://example.googlevideo.com/sound" },
+      { "itag": 136, "height": 720, "mimeType": "video/mp4; codecs=\"avc1.4d401f\"", "url": "https://example.googlevideo.com/picture" },
+      { "itag": 137, "height": 1080, "mimeType": "video/mp4; codecs=\"avc1.640028\"", "contentLength": "18000000", "url": "https://example.googlevideo.com/full" },
+      { "itag": 248, "height": 1080, "mimeType": "video/webm; codecs=\"vp9\"", "url": "https://example.googlevideo.com/webm" },
+      { "itag": 999, "height": 2160, "mimeType": "video/mp4; codecs=\"avc1\"", "drmFamilies": ["protected"], "url": "https://example.googlevideo.com/locked" }
+    ]
+  }
+}
