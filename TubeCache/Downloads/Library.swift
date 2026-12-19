@@ -65,11 +65,13 @@ actor Library {
         try await Transfer.write(choice.primary, to: primary, session: session, control: control) {
             report(.downloading, firstShare * $0)
         }
+        try MediaExport.normalizeDASHDuration(at: primary)
         if let track = choice.audio {
             report(.audio, firstShare)
             try await Transfer.write(track, to: audio, session: session, control: control) {
                 report(.audio, firstShare + 0.15 * $0)
             }
+            try MediaExport.normalizeDASHDuration(at: audio)
             report(.merging, 0.85)
             do {
                 try await MediaExport.combine(video: primary, audio: audio, destination: video, report: report)

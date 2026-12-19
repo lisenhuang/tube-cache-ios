@@ -4,6 +4,43 @@ import XCTest
 final class TubeCacheTests: XCTestCase {
     private let id = "abcDEF_123-"
 
+    func testDASHDurationNormalization() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        func box(_ type: String, _ payload: Data = Data()) -> Data {
+            Data([0, 0, 0, UInt8(8 + payload.count)]) + Data(type.utf8) + payload
+        }
+        func fixture(version: UInt8 = 0, duration: UInt8 = 1, brand: String = "dash",
+                     initialSamples: UInt8 = 0, secondTrack: Bool = false) -> Data {
+            var header = Data([version, 0, 0, 0])
+            header += Data(repeating: 2, count: version == 0 ? 12 : 20)
+            header += Data(repeating: duration, count: version == 0 ? 4 : 8)
+            header += Data(repeating: 3, count: 4)
+            let timing = box("stts", Data([0, 0, 0, 0, 0, 0, 0, initialSamples]))
+            let media = box("mdia", box("mdhd", header) + box("minf", box("stbl", timing)))
+            let track = box("trak", media)
+            let movie = box("moov", box("mvex") + track + (secondTrack ? track : Data()))
+            return box("ftyp", Data(brand.utf8)) + movie + box("moof") + box("mdat", Data([4, 5, 6]))
+        }
+        func normalized(_ bytes: Data) throws -> Data {
+            try bytes.write(to: url)
+            try MediaExport.normalizeDASHDuration(at: url)
+            return try Data(contentsOf: url)
+        }
+
+        for version: UInt8 in [0, 1] {
+            let expected = fixture(version: version, duration: 0)
+            XCTAssertEqual(try normalized(fixture(version: version)), expected)
+            XCTAssertEqual(try normalized(expected), expected)
+        }
+        for untouched in [fixture(brand: "isom"), fixture(initialSamples: 1),
+                          fixture(secondTrack: true), fixture(version: 2),
+                          Data(fixture().dropLast(20)), Data([255, 255, 255, 255, 0, 0, 0, 0])] {
+            XCTAssertEqual(try normalized(untouched), untouched)
+        }
+    }
+
     func testLinks() throws {
         for value in [id, "\(VideoLink.shortHost)/\(id)", "https://\(VideoLink.webHost)/watch?list=test&v=\(id)",
                       "https://music.\(VideoLink.webHost)/watch?v=\(id)", "https://m.\(VideoLink.webHost)/shorts/\(id)",
