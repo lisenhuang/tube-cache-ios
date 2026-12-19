@@ -11,7 +11,7 @@ Paste a link --+             |
 
 | | Features |
 | --- | --- |
-| 🔗 Add | Share to TubeCache, then open the app. Pasted links support timestamps. |
+| 🔗 Add | Choose TubeCache in the share sheet. If it stays open, tap Open TubeCache or launch the app to pick up the saved link. Pasted links support timestamps. |
 | ⬇️ Save | AAC audio, MP4 video, automatic track merging, pause and resume |
 | 🎧 Play | Offline playback, speed controls, 15-second skips, lock-screen audio |
 | 🧩 Dependencies | Apple APIs only (SwiftUI, AVFoundation, JavaScriptCore, URLSession, MediaPlayer). No third-party SDKs, Swift packages, CocoaPods, Firebase, analytics or backend. |

@@ -110,7 +110,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 16) {
             Label("From the Share sheet", systemImage: "square.and.arrow.up")
                 .font(.headline)
-            Text("Share a public video to TubeCache, then open the app to choose audio or video.")
+            Text("Choose TubeCache in the share sheet to open a public video and pick a format.")
                 .font(.subheadline).foregroundStyle(.secondary)
             Divider()
             Label("Stored on this device", systemImage: "internaldrive")
