@@ -23,8 +23,6 @@ Paste a link --+             |
 3. Enable the **same App Group** on both targets. If you replace `group.com.lisenhuang.tubecache`, update the [app entitlements](TubeCache/TubeCache.entitlements), [extension entitlements](ShareExtension/ShareExtension.entitlements) and [SharedInbox.group](Shared/VideoLink.swift).
 4. Select the **TubeCache** scheme and your **iPhone (iOS 18+)**. Press **⌘R** to build and run.
 
-🔨 **[CI is a compile check only](.github/workflows/build.yml)** · GitHub Actions builds for iPhone without signing and runs unit tests when a simulator is available. It publishes no builds.
-
 ## 🚧 Limits
 
 | | What to expect |
