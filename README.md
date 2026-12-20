@@ -12,8 +12,8 @@ Paste a link --+             |
 | | Features |
 | --- | --- |
 | 🔗 Add | Choose TubeCache in the share sheet. If it stays open, tap Open TubeCache or launch the app to pick up the saved link. Pasted links support timestamps. |
-| ⬇️ Save | AAC audio, MP4 video, automatic track merging, pause and resume |
-| 🎧 Play | Offline playback, speed controls, 15-second skips, lock-screen audio |
+| ⬇️ Save | AAC audio by default when available, MP4 video listed from highest to lowest resolution, automatic track merging, pause and resume |
+| 🎧 Play | Offline playback that remembers your place in each download, speed controls, 15-second skips, lock-screen audio |
 | 🧩 Dependencies | Apple APIs only (SwiftUI, AVFoundation, JavaScriptCore, URLSession, MediaPlayer). No third-party SDKs, Swift packages, CocoaPods, Firebase, analytics or backend. |
 
 ## 📱 Install from your Mac

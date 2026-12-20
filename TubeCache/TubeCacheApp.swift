@@ -17,6 +17,7 @@ struct TubeCacheApp: App {
                 .task { await model.load() }
                 .onChange(of: phase, initial: true) { _, phase in
                     if phase == .active { model.receive(SharedInbox.take()) }
+                    if phase == .background { model.playback.saveProgress() }
                 }
                 .onOpenURL { url in
                     guard let link = VideoLink(handoff: url) else { return }
@@ -34,16 +35,24 @@ struct RootView: View {
         @Bindable var audio = model.playback
         TabView(selection: $model.page) {
             Tab("Home", systemImage: "arrow.down.circle", value: AppModel.Page.home) {
-                NavigationStack { HomeView(model: model) }
-                    .safeAreaInset(edge: .bottom) { MiniPlayer(playback: audio) }
+                tabContent(HomeView(model: model))
             }
             Tab("Library", systemImage: "rectangle.stack.fill", value: AppModel.Page.library) {
-                NavigationStack { LibraryView(model: model) }
-                    .safeAreaInset(edge: .bottom) { MiniPlayer(playback: audio) }
+                tabContent(LibraryView(model: model))
             }
         }
         .sheet(isPresented: $audio.presented) {
             PlayerView(playback: audio).presentationDragIndicator(.visible)
+        }
+    }
+
+    private func tabContent(_ content: some View) -> some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                content
+                MiniPlayer(playback: model.playback)
+            }
+            .background(Color(uiColor: .systemGroupedBackground))
         }
     }
 }

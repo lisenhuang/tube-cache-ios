@@ -47,7 +47,6 @@ struct HomeView: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: model.fetching)
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(Color(uiColor: .systemGroupedBackground))
         .navigationTitle("TubeCache")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

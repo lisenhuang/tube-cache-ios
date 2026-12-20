@@ -4,6 +4,34 @@ import XCTest
 final class TubeCacheTests: XCTestCase {
     private let id = "abcDEF_123-"
 
+    func testResumePositionIsSavedPerDownload() throws {
+        let info = VideoInfo(id: id, title: "Episode", author: "Channel", duration: 120, start: 24)
+        let audio = Recording(id: UUID(), info: info, height: nil, size: 1, date: Date())
+        let video = Recording(id: UUID(), info: info, height: 720, size: 1, date: Date())
+        defer {
+            audio.clearPosition()
+            video.clearPosition()
+        }
+
+        XCTAssertEqual(audio.resumePosition, 24)
+        audio.savePosition(52.75)
+        XCTAssertEqual(video.resumePosition, 24)
+        video.savePosition(14)
+        let reloaded = try JSONDecoder().decode(Recording.self, from: JSONEncoder().encode(audio))
+        XCTAssertEqual(reloaded.resumePosition, 52.75)
+        XCTAssertEqual(video.resumePosition, 14)
+
+        audio.savePosition(.nan)
+        audio.savePosition(-1)
+        XCTAssertEqual(audio.resumePosition, 52.75)
+        audio.savePosition(0)
+        XCTAssertEqual(audio.resumePosition, 0)
+        audio.clearPosition()
+        XCTAssertEqual(audio.resumePosition, 24)
+        video.savePosition(120)
+        XCTAssertEqual(video.resumePosition, 24)
+    }
+
     func testDASHDurationNormalization() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: url) }
@@ -73,12 +101,22 @@ final class TubeCacheTests: XCTestCase {
         XCTAssertEqual(result.info.title, "A recording")
         XCTAssertEqual(result.info.duration, 120)
         XCTAssertEqual(result.info.start, 24)
-        XCTAssertEqual(result.choices.map(\.id), [140, 18, 22, 137])
-        XCTAssertEqual(result.preferred?.id, 18)
-        XCTAssertEqual(result.preferred?.bytes, 12_000_000)
+        XCTAssertEqual(result.choices.map(\.id), [140, 137, 22, 18])
+        XCTAssertEqual(result.choices.map(\.height), [nil, 1080, 720, 360])
+        XCTAssertEqual(result.preferred?.id, 140)
+        XCTAssertEqual(result.preferred?.bytes, 2_000_000)
+        XCTAssertEqual(result.choices[1].audio?.itag, 140)
+        XCTAssertEqual(result.choices[1].bytes, 20_000_000)
         XCTAssertNil(result.choices[2].audio)
-        XCTAssertEqual(result.choices.last?.audio?.itag, 140)
-        XCTAssertEqual(result.choices.last?.bytes, 20_000_000)
+        XCTAssertEqual(result.choices.last?.bytes, 12_000_000)
+
+        let videoOnly = PlayerResponse(playabilityStatus: response.playabilityStatus,
+                                       videoDetails: response.videoDetails,
+                                       streamingData: .init(formats: response.streamingData?.formats,
+                                                            adaptiveFormats: nil, serverAbrStreamingUrl: nil,
+                                                            licenseInfos: nil))
+        let fallback = try videoOnly.preview(link: link, client: "IOS", agent: "test")
+        XCTAssertEqual(fallback.preferred?.height, 720)
     }
 
     func testErrors() throws {

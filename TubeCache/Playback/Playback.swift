@@ -17,6 +17,9 @@ final class Playback {
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
     @ObservationIgnored private var endObserver: NSObjectProtocol?
     @ObservationIgnored private var commands = [(MPRemoteCommand, Any)]()
+    @ObservationIgnored private var savedPosition = 0.0
+    @ObservationIgnored private var pendingSeek: UUID?
+    @ObservationIgnored private var sessionID = UUID()
 
     var duration: Double { max(1, Double(current?.info.duration ?? 0)) }
 
@@ -34,12 +37,16 @@ final class Playback {
         player.replaceCurrentItem(with: asset)
         installObservers(for: asset)
         installCommands()
-        seek(Double(item.info.start))
+        savedPosition = item.resumePosition
+        seek(savedPosition)
         resume()
     }
 
     func stop() {
         player.pause()
+        saveProgress()
+        sessionID = UUID()
+        pendingSeek = nil
         if let clock { player.removeTimeObserver(clock) }
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         clock = nil
@@ -90,22 +97,47 @@ final class Playback {
     }
 
     func seek(_ seconds: Double) {
-        guard seconds.isFinite else { return }
+        guard current != nil, seconds.isFinite else { return }
         position = min(max(0, seconds), duration)
+        let request = UUID()
+        pendingSeek = request
         player.seek(to: CMTime(seconds: position, preferredTimescale: 600),
-                    toleranceBefore: .zero, toleranceAfter: .zero)
+                    toleranceBefore: .zero, toleranceAfter: .zero) { @Sendable [weak self] _ in
+            Task { @MainActor [weak self] in
+                if self?.pendingSeek == request { self?.pendingSeek = nil }
+            }
+        }
+        saveProgress()
         publish()
     }
 
+    func saveProgress() {
+        updatePosition(forceSave: true)
+    }
+
+    private func updatePosition(forceSave: Bool) {
+        guard let current else { return }
+        let previous = position
+        // During a seek the player's clock can still report the previous position.
+        if pendingSeek == nil, player.currentItem?.status == .readyToPlay {
+            let seconds = player.currentTime().seconds
+            if seconds.isFinite { position = min(max(0, seconds), duration) }
+        }
+        let jumped = abs(position - previous) > 1
+        if jumped { publish() }
+        guard position != savedPosition,
+              forceSave || !playing || jumped || abs(position - savedPosition) >= 5 else { return }
+        current.savePosition(position)
+        savedPosition = position
+    }
+
     private func installObservers(for asset: AVPlayerItem) {
-        let id = current?.id
+        let id = sessionID
         clock = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 4), queue: .main) {
-            [weak self] time in
+            [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self, self.current?.id == id, time.seconds.isFinite else { return }
-                let jumped = abs(self.position - time.seconds) > 1
-                self.position = max(0, min(time.seconds, self.duration))
-                if jumped { self.publish() }
+                guard let self, self.sessionID == id else { return }
+                self.updatePosition(forceSave: false)
             }
         }
         rateObservation = player.observe(\.rate, options: [.new]) { [weak self] _, _ in
@@ -119,16 +151,17 @@ final class Playback {
         endObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification,
                                                               object: asset, queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self, self.current?.id == id else { return }
+                guard let self, self.sessionID == id else { return }
                 self.pause()
                 self.seek(0)
+                self.current?.clearPosition()
             }
         }
     }
 
     private func sync() {
         playing = player.rate != 0
-        if playing { speed = player.rate }
+        if playing { speed = player.rate } else { saveProgress() }
         publish()
     }
 
