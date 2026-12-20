@@ -79,10 +79,7 @@ struct Preview: Sendable {
     let choices: [FormatChoice]
     let client: String
 
-    var preferred: FormatChoice? {
-        choices.first { $0.primary.itag == 18 } ?? choices.first { $0.primary.itag == 22 }
-            ?? choices.first { $0.height != nil } ?? choices.first
-    }
+    var preferred: FormatChoice? { choices.first }
 }
 
 struct PlayerResponse: Decodable, Sendable {
@@ -214,7 +211,7 @@ struct PlayerResponse: Decodable, Sendable {
                 videos[height] = FormatChoice(height: height, primary: candidate, audio: separate ? audio : nil)
             }
         }
-        var choices = videos.keys.sorted().compactMap { videos[$0] }
+        var choices = videos.keys.sorted(by: >).compactMap { videos[$0] }
         if let audio { choices.insert(FormatChoice(height: nil, primary: audio, audio: nil), at: 0) }
         if choices.isEmpty {
             if protected { throw TubeError.protectedMedia }

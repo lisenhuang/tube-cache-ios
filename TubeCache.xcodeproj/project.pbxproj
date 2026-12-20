@@ -27,6 +27,7 @@
 		B00000000000000000000019 = {isa = PBXBuildFile; fileRef = F00000000000000000000019; };
 		B00000000000000000000020 = {isa = PBXBuildFile; fileRef = F00000000000000000000014; };
 		B00000000000000000000021 = {isa = PBXBuildFile; fileRef = F00000000000000000000101; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B00000000000000000000022 = {isa = PBXBuildFile; fileRef = F00000000000000000000024; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -70,6 +71,7 @@
 		F00000000000000000000021 = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TubeCache.entitlements; sourceTree = "<group>"; };
 		F00000000000000000000022 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F00000000000000000000023 = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
+		F00000000000000000000024 = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F00000000000000000000100 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TubeCache.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F00000000000000000000101 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F00000000000000000000102 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TubeCacheTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -83,7 +85,7 @@
 
 /* Begin PBXGroup section */
 		E00000000000000000000000 = {isa = PBXGroup; children = (E00000000000000000000001, E00000000000000000000006, E00000000000000000000007, E00000000000000000000008, E00000000000000000000009, ); sourceTree = "<group>"; };
-		E00000000000000000000001 = {isa = PBXGroup; children = (F00000000000000000000001, F00000000000000000000002, E00000000000000000000002, E00000000000000000000003, E00000000000000000000004, E00000000000000000000005, F00000000000000000000015, F00000000000000000000020, F00000000000000000000021, ); path = TubeCache; sourceTree = "<group>"; };
+		E00000000000000000000001 = {isa = PBXGroup; children = (F00000000000000000000001, F00000000000000000000002, E00000000000000000000002, E00000000000000000000003, E00000000000000000000004, E00000000000000000000005, F00000000000000000000015, F00000000000000000000020, F00000000000000000000021, F00000000000000000000024, ); path = TubeCache; sourceTree = "<group>"; };
 		E00000000000000000000002 = {isa = PBXGroup; children = (F00000000000000000000003, F00000000000000000000004, F00000000000000000000005, F00000000000000000000016, ); path = Extraction; sourceTree = "<group>"; };
 		E00000000000000000000003 = {isa = PBXGroup; children = (F00000000000000000000006, F00000000000000000000007, F00000000000000000000008, ); path = Downloads; sourceTree = "<group>"; };
 		E00000000000000000000004 = {isa = PBXGroup; children = (F00000000000000000000009, ); path = Playback; sourceTree = "<group>"; };
@@ -155,7 +157,7 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		D00000000000000000000007 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000015, B00000000000000000000016, ); runOnlyForDeploymentPostprocessing = 0; };
+		D00000000000000000000007 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000015, B00000000000000000000016, B00000000000000000000022, ); runOnlyForDeploymentPostprocessing = 0; };
 		D00000000000000000000008 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		D00000000000000000000009 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000019, ); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */

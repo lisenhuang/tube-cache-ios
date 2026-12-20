@@ -12,6 +12,27 @@ struct Recording: Codable, Identifiable, Sendable {
     var folder: URL { Library.root.appendingPathComponent(id.uuidString, isDirectory: true) }
     var media: URL { folder.appendingPathComponent(isAudio ? "audio.m4a" : "video.mp4") }
     var artwork: URL { folder.appendingPathComponent("cover.jpg") }
+
+    private var positionKey: String { "playback.position.\(id.uuidString)" }
+
+    var resumePosition: Double {
+        guard let seconds = UserDefaults.standard.object(forKey: positionKey) as? Double,
+              seconds >= 0, seconds < Double(info.duration) else { return Double(info.start) }
+        return seconds
+    }
+
+    func savePosition(_ seconds: Double) {
+        guard seconds.isFinite, seconds >= 0 else { return }
+        if seconds >= Double(info.duration) {
+            clearPosition()
+        } else {
+            UserDefaults.standard.set(seconds, forKey: positionKey)
+        }
+    }
+
+    func clearPosition() {
+        UserDefaults.standard.removeObject(forKey: positionKey)
+    }
 }
 
 actor Library {
@@ -47,6 +68,7 @@ actor Library {
 
     func delete(_ item: Recording) throws {
         try files.removeItem(at: item.folder)
+        item.clearPosition()
     }
 
     func save(_ info: VideoInfo, choice: FormatChoice, control: TransferControl,
