@@ -49,11 +49,11 @@ struct LibraryView: View {
         .toolbar {
             Button("Add link", systemImage: "plus") { model.page = .home }
         }
-        .confirmationDialog("Delete download?", isPresented: Binding(
+        .alert("Delete download?", isPresented: Binding(
             get: { deleting != nil }, set: { if !$0 { deleting = nil } }
-        ), titleVisibility: .visible, presenting: deleting) { item in
-            Button("Delete", role: .destructive) { model.remove(item) }
+        ), presenting: deleting) { item in
             Button("Cancel", role: .cancel) {}
+            Button("Delete", role: .destructive) { model.remove(item) }
         } message: { item in
             Text("“\(item.info.title)” will be removed from this device.")
         }
